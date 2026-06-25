@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+    <!-- ===== CONFIGURACIÓN PARA APP ===== -->
+    <!-- Título y descripción -->
+    <title>🎸 Magic Tiles Kids</title>
+    <meta name="description" content="Juego de música estilo Guitar Hero para niños de 2 a 3 años">
+    <meta name="theme-color" content="#0a0a1a">
+
+    <!-- iOS / Safari -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Magic Tiles">
+
+    <!-- Android / Chrome -->
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIk1hZ2ljIFRpbGVzIEtpZHMiLAogICJzaG9ydF9uYW1lIjogIk1hZ2ljIFRpbGVzIiwKICAiZGVzY3JpcHRpb24iOiAiSmlVZWdvIGRlIG3DunNpY2EgZXN0aWxvIEd1aXRhciBIZXJvIHBhcmEgbmnDscKvcyIsCiAgInN0YXJ0X3VybCI6ICIuIiwKICAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwKICAiYmFja2dyb3VuZF9jb2xvciI6ICIjMGEwYTFhIiwKICAidGhlbWVfY29sb3IiOiAiIzBhMGExYSIsCiAgImljb25zIjogWwogICAgewogICAgICAic3JjIjogImRhdGE6aW1hZ2Uvc3ZnK3htbCw8c3ZnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zycgdmlld0JveD0nMCAwIDUxMiA1MTInPjxyZWN0IHdpZHRoPSc1MTInIGhlaWdodD0nNTEyJyByeD0nODAnIGZpbGw9JyMwYTBhMWEnLz48dGV4dCB4PScyNTYnIHk9JzI4MCcgZm9udC1zaXplPScyODAnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZvbnQtZmFtaWx5PSdzYW5zLXNlcmlmJyBmaWxsPScjZmZkNzAwJz7wn42YPC90ZXh0Pjwvc3ZnPg=="LAogICAgICAic2l6ZXMiOiAiNTEyeDUxMiIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiCiAgICB9LAogICAgewogICAgICAic3JjIjogImRhdGE6aW1hZ2Uvc3ZnK3htbCw8c3ZnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zycgdmlld0JveD0nMCAwIDI1NiAyNTYnPjxyZWN0IHdpZHRoPScyNTYnIGhlaWdodD0nMjU2JyByeD0nNDAnIGZpbGw9JyMwYTBhMWEnLz48dGV4dCB4PScxMjgnIHk9JzE0MCcgZm9udC1zaXplPScxNDAnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZvbnQtZmFtaWx5PSdzYW5zLXNlcmlmJyBmaWxsPScjZmZkNzAwJz7wn42YPC90ZXh0Pjwvc3ZnPg=="LAogICAgICAic2l6ZXMiOiAiMjU2eDI1NiIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiCiAgICB9CiAgXQp9">
+</head>
+<body>
+    <!-- ===== CONTENIDO DEL JUEGO (MISMO QUE ANTES) ===== -->
+    <div class="game-container">
+        <div class="header">
+            <div class="title">🎸 Magic Tiles</div>
+            <div class="player-info">
+                👶 <input type="text" id="playerName" value="Mateo" maxlength="12">
+            </div>
+        </div>
+
+        <div class="melody-selector">
+            <button class="melody-btn active" data-melody="0">🐥 Pin Pon</button>
+            <button class="melody-btn" data-melody="1">🌟 Estrellita</button>
+            <button class="melody-btn" data-melody="2">🐸 La Vaca Lola</button>
+            <button class="melody-btn" data-melody="3">🚗 Las Ruedas</button>
+        </div>
+
+        <div class="game-area" id="gameArea">
+            <canvas id="gameCanvas"></canvas>
+            <div class="hit-zone"></div>
+        </div>
+
+        <div class="game-stats">
+            <div class="stat-item">⭐ Puntos: <span class="value" id="scoreDisplay">0</span></div>
+            <div class="stat-item">🎯 Nivel: <span class="value" id="levelDisplay">1</span></div>
+            <div class="stat-item">🚀 Velocidad: <span class="value" id="speedDisplay">1</span></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" id="startBtn">▶ Jugar</button>
+            <button class="btn btn-danger" id="resetBtn">🔄 Reiniciar</button>
+            <button class="btn btn-voice" id="rulesVoiceBtn">🔊 Reglas</button>
+            <button class="btn btn-success" id="instructionsBtn">📖 Ayuda</button>
+        </div>
+
+        <div class="message" id="gameMessage">
+            👋 ¡Hola! Presiona <span class="highlight">Jugar</span> para empezar
+        </div>
+
+        <div class="footer">
+            &copy; 2026 Magic Tiles Kids - Todos los derechos reservados
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== SERVICE WORKER (para funcionar sin internet) ===== -->
+    <!-- ============================================================ -->
+    <script>
+        // Registrar Service Worker para modo offline
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+                .then(() => console.log('✅ Service Worker registrado'))
+                .catch(() => console.log('ℹ️ Service Worker no disponible'));
+        }
+    </script>
+
+    <!-- ============================================================ -->
+    <!-- ===== CÓDIGO DEL JUEGO ===== -->
+    <!-- ============================================================ -->
+    <style>
+        /* ===== ESTILOS COMPLETOS ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: #0a0a1a;
+            color: #eee;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            overflow: hidden;
+            /* Evita scroll en app */;
+        }
+
+        .game-container {
+            max-width: 480px;
+            width: 100%;
+            background: linear-gradient(145deg, #1a1a3e, #0d0d2b);
+            border-radius: 30px;
+            padding: 15px;
+            border: 2px solid #4a3a8a;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+            max-height: 100vh;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5px 10px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 20px #ffaa00;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #1a1a3a;
+            padding: 4px 12px 4px 8px;
+            border-radius: 30px;
+            border: 1px solid #3a3a7a;
+            font-size: 0.8rem;
+        }
+
+        .player-info input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 0.85rem;
+            width: 65px;
+            font-family: inherit;
+            outline: none;
+            border-bottom: 2px solid #ffd700;
+            padding: 2px 4px;
+        }
+
+        .melody-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin: 6px 0 12px;
+        }
+
+        .melody-btn {
+            background: #2a2a5a;
+            border: none;
+            color: #aaa;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            min-height: 34px;
+            font-weight: bold;
+            touch-action: manipulation;
+        }
+
+        .melody-btn.active {
+            background: #ffd700;
+            color: #1a1a2e;
+            border-color: #ffaa00;
+            box-shadow: 0 0 20px #ffd70066;
+            transform: scale(1.05);
+        }
+
+        .game-area {
+            position: relative;
+            background: #0f0f2a;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid #3a3a7a;
+            aspect-ratio: 4 / 5;
+            touch-action: none;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: #0a0a1a;
+            touch-action: none;
+            cursor: pointer;
+        }
+
+        .hit-zone {
+            position: absolute;
+            bottom: 18%;
+            left: 5%;
+            right: 5%;
+            height: 12%;
+            background: radial-gradient(ellipse at center, rgba(255, 215, 0, 0.15), transparent 70%);
+            border-top: 3px solid rgba(255, 215, 0, 0.5);
+            border-bottom: 3px solid rgba(255, 215, 0, 0.2);
+            pointer-events: none;
+            border-radius: 50%;
+        }
+
+        .hit-zone::after {
+            content: '⬇ TOCA AQUÍ ⬇';
+            position: absolute;
+            bottom: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            color: rgba(255, 215, 0, 0.6);
+            letter-spacing: 2px;
+            white-space: nowrap;
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 5px 6px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .stat-item {
+            background: #1a1a3a;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            border: 1px solid #3a3a6a;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-item .value {
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 1rem;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 6px 0;
+        }
+
+        .btn {
+            background: #3a3a7a;
+            border: none;
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 #1a1a3a;
+            min-height: 40px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            touch-action: manipulation;
+        }
+
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #1a1a3a;
+        }
+
+        .btn-primary {
+            background: #ffd700;
+            color: #1a1a2e;
+            box-shadow: 0 4px 0 #b8960f;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            box-shadow: 0 4px 0 #a93226;
+        }
+
+        .btn-success {
+            background: #2ecc71;
+            box-shadow: 0 4px 0 #1a7a3a;
+            color: #1a1a2e;
+        }
+
+        .btn-voice {
+            background: #8e44ad;
+            box-shadow: 0 4px 0 #5b2d6e;
+        }
+
+        .message {
+            text-align: center;
+            font-size: 0.9rem;
+            min-height: 2.5rem;
+            padding: 8px 10px;
+            background: #0f0f2a;
+            border-radius: 30px;
+            margin: 6px 0;
+            border: 1px solid #2a2a5a;
+            color: #a8d8ea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .message .highlight {
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 0.65rem;
+            color: #4a4a7a;
+            border-top: 1px solid #2a2a4a;
+            padding-top: 10px;
+        }
+
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            20% {
+                transform: translateX(-10px);
+            }
+            40% {
+                transform: translateX(10px);
+            }
+            60% {
+                transform: translateX(-6px);
+            }
+            80% {
+                transform: translateX(6px);
+            }
+        }
+
+        .shake {
+            animation: shake 0.4s ease;
+        }
+
+        @media (max-width: 450px) {
+            .game-container {
+                padding: 10px;
+                border-radius: 20px;
+            }
+            .title {
+                font-size: 1rem;
+            }
+            .melody-btn {
+                font-size: 0.6rem;
+                padding: 4px 10px;
+                min-height: 28px;
+            }
+            .stat-item {
+                font-size: 0.7rem;
+                padding: 3px 10px;
+            }
+            .btn {
+                font-size: 0.7rem;
+                padding: 6px 12px;
+                min-height: 34px;
+            }
+            .message {
+                font-size: 0.75rem;
+                min-height: 2rem;
+            }
+            .hit-zone::after {
+                font-size: 0.5rem;
+                bottom: -18px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .game-container {
+                padding: 6px;
+                border-radius: 15px;
+            }
+            .title {
+                font-size: 0.85rem;
+            }
+            .melody-btn {
+                font-size: 0.5rem;
+                padding: 3px 7px;
+                min-height: 24px;
+            }
+            .btn {
+                font-size: 0.6rem;
+                padding: 4px 8px;
+                min-height: 28px;
+            }
+        }
+
+        /* Ocultar scrollbar en app */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+
+    <script>
+        // ============================================================
+        //  CÓDIGO DEL JUEGO (VERSIÓN COMPLETA Y FUNCIONAL)
+        // ============================================================
+        (function() {
+            'use strict';
+
+            // ===== MELODÍAS =====
+            const MELODIES = [{
+                name: 'Pin Pon',
+                emoji: '🐥',
+                notes: [0, 1, 2, 3, 2, 1, 0, 0, 2, 3, 2, 0, 1, 2, 3, 2, 1, 0]
+            }, {
+                name: 'Estrellita',
+                emoji: '🌟',
+                notes: [0, 0, 1, 1, 2, 2, 1, 3, 3, 2, 2, 1, 1, 0, 0, 1, 1, 2, 2, 1]
+            }, {
+                name: 'La Vaca Lola',
+                emoji: '🐸',
+                notes: [0, 1, 2, 3, 2, 1, 0, 0, 2, 3, 2, 0, 1, 2, 3, 2, 1, 0]
+            }, {
+                name: 'Las Ruedas',
+                emoji: '🚗',
+                notes: [0, 1, 2, 3, 2, 1, 0, 0, 2, 3, 2, 0, 3, 2, 1, 0, 1, 2, 3, 2, 1, 0]
+            }];
+
+            // ===== ESTADO =====
+            const state = {
+                melodyIndex: 0,
+                notes: [],
+                playerName: 'Mateo',
+                score: 0,
+                level: 1,
+                speed: 1,
+                isPlaying: false,
+                isGameOver: false,
+                startTime: 0,
+                nextNoteIndex: 0,
+                totalNotes: 0,
+                hitCount: 0,
+                missCount: 0,
+                combo: 0,
+                fallSpeed: 2.5,
+                hitY: 0,
+                noteRadius: 0,
+                cols: 4,
+                laneWidth: 0,
+                animFrame: null,
+                lastTime: 0,
+                sequence: [],
+                flashTimer: 0,
+                shakeTimer: 0
+            };
+
+            // ===== DOM =====
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            const gameArea = document.getElementById('gameArea');
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const levelDisplay = document.getElementById('levelDisplay');
+            const speedDisplay = document.getElementById('speedDisplay');
+            const messageEl = document.getElementById('gameMessage');
+            const playerNameInput = document.getElementById('playerName');
+            const startBtn = document.getElementById('startBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const rulesVoiceBtn = document.getElementById('rulesVoiceBtn');
+            const instructionsBtn = document.getElementById('instructionsBtn');
+            const melodyBtns = document.querySelectorAll('.melody-btn');
+
+            // ===== CANVAS =====
+            function resizeCanvas() {
+                const rect = gameArea.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                const w = rect.width;
+                const h = rect.height;
+
+                canvas.width = w * dpr;
+                canvas.height = h * dpr;
+                canvas.style.width = w + 'px';
+                canvas.style.height = h + 'px';
+                ctx.scale(dpr, dpr);
+
+                state.laneWidth = w / state.cols;
+                state.noteRadius = Math.min(state.laneWidth * 0.3, 35);
+                state.hitY = h * 0.78;
+            }
+
+            function drawGame() {
+                const w = canvas.width / (window.devicePixelRatio || 1);
+                const h = canvas.height / (window.devicePixelRatio || 1);
+
+                ctx.clearRect(0, 0, w, h);
+
+                // Fondo
+                ctx.fillStyle = '#0a0a1a';
+                ctx.fillRect(0, 0, w, h);
+
+                // Carriles
+                const laneW = state.laneWidth;
+                for (let i = 0; i <= state.cols; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(i * laneW, 0);
+                    ctx.lineTo(i * laneW, h);
+                    ctx.strokeStyle = 'rgba(60, 60, 120, 0.2)';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+
+                // Zona de impacto
+                const hitY = state.hitY;
+                ctx.fillStyle = 'rgba(255, 215, 0, 0.05)';
+                ctx.fillRect(0, hitY - 20, w, 40);
+
+                ctx.beginPath();
+                ctx.moveTo(0, hitY);
+                ctx.lineTo(w, hitY);
+                ctx.strokeStyle = 'rgba(255, 215, 0, 0.4)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 8]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Notas
+                const radius = state.noteRadius;
+                const colors = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff'];
+                const lightColors = ['#ff9a9a', '#ffe66d', '#9bdd9b', '#7ab8ff'];
+                const darkColors = ['#cc4444', '#ccaa00', '#4a9a5a', '#3a7acc'];
+                const emojis = ['🥁', '🎵', '🎶', '🎹'];
+
+                for (const note of state.notes) {
+                    const x = note.col * laneW + laneW / 2;
+                    const y = note.y;
+
+                    // Brillo
+                    const glow = ctx.createRadialGradient(x, y, 2, x, y, radius * 2);
+                    glow.addColorStop(0, colors[note.col] + '66');
+                    glow.addColorStop(1, 'transparent');
+                    ctx.fillStyle = glow;
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius * 2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Círculo
+                    const grad = ctx.createRadialGradient(
+                        x - radius * 0.3, y - radius * 0.3, 2,
+                        x, y, radius
+                    );
+                    grad.addColorStop(0, lightColors[note.col]);
+                    grad.addColorStop(0.7, colors[note.col]);
+                    grad.addColorStop(1, darkColors[note.col]);
+                    ctx.fillStyle = grad;
+                    ctx.shadowColor = colors[note.col];
+                    ctx.shadowBlur = 15;
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    // Emoji
+                    ctx.fillStyle = 'white';
+                    ctx.font = `${radius * 0.9}px sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(emojis[note.col], x, y + 2);
+
+                    // Efecto cerca de la línea
+                    const dist = Math.abs(y - hitY);
+                    if (dist < radius * 2) {
+                        ctx.shadowColor = '#ffd700';
+                        ctx.shadowBlur = 30 * (1 - dist / (radius * 2));
+                    }
+                }
+                ctx.shadowBlur = 0;
+
+                // Flash verde
+                if (state.flashTimer > 0) {
+                    ctx.fillStyle = `rgba(46, 204, 113, ${state.flashTimer * 0.3})`;
+                    ctx.fillRect(0, 0, w, h);
+                    state.flashTimer -= 0.05;
+                }
+
+                // Mensajes en canvas
+                if (!state.isPlaying && !state.isGameOver) {
+                    ctx.fillStyle = 'rgba(255,255,255,0.15)';
+                    ctx.font = `${Math.min(w * 0.07, 28)}px sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('🎮 Presiona JUGAR', w / 2, h / 2 - 10);
+                    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                    ctx.font = `${Math.min(w * 0.04, 16)}px sans-serif`;
+                    ctx.fillText('Toca las notas al pasar', w / 2, h / 2 + 40);
+                }
+
+                if (state.isGameOver) {
+                    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.fillStyle = '#ff6b6b';
+                    ctx.font = `bold ${Math.min(w * 0.1, 40)}px sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('💔 ¡FIN!', w / 2, h / 2 - 20);
+                    ctx.fillStyle = '#ffd700';
+                    ctx.font = `${Math.min(w * 0.05, 20)}px sans-serif`;
+                    ctx.fillText(`Puntos: ${state.score}  •  Nivel: ${state.level}`, w / 2, h / 2 + 40);
+                }
+            }
+
+            // ===== LÓGICA DEL JUEGO =====
+            function loadMelody(index) {
+                const melody = MELODIES[index];
+                if (!melody) return;
+
+                state.melodyIndex = index;
+                state.sequence = melody.notes.map(col => ({ col }));
+                state.totalNotes = state.sequence.length;
+
+                melodyBtns.forEach((btn, i) => {
+                    btn.classList.toggle('active', i === index);
+                });
+
+                messageEl.innerHTML = `🎵 Melodía: ${melody.emoji} ${melody.name} (${state.totalNotes} notas)`;
+            }
+
+            function resetGame() {
+                if (state.animFrame) {
+                    cancelAnimationFrame(state.animFrame);
+                    state.animFrame = null;
+                }
+
+                state.isPlaying = false;
+                state.isGameOver = false;
+                state.notes = [];
+                state.nextNoteIndex = 0;
+                state.score = 0;
+                state.level = 1;
+                state.speed = 1;
+                state.hitCount = 0;
+                state.missCount = 0;
+                state.combo = 0;
+                state.flashTimer = 0;
+                state.fallSpeed = 2.5;
+
+                scoreDisplay.textContent = '0';
+                levelDisplay.textContent = '1';
+                speedDisplay.textContent = '1';
+
+                gameArea.classList.remove('shake');
+                messageEl.innerHTML = '🔄 Juego reiniciado. Presiona <span class="highlight">Jugar</span> para empezar';
+                drawGame();
+            }
+
+            function startGame() {
+                state.playerName = playerNameInput.value.trim() || 'Mateo';
+
+                if (state.animFrame) {
+                    cancelAnimationFrame(state.animFrame);
+                    state.animFrame = null;
+                }
+
+                state.notes = [];
+                state.nextNoteIndex = 0;
+                state.hitCount = 0;
+                state.missCount = 0;
+                state.combo = 0;
+                state.flashTimer = 0;
+                state.isGameOver = false;
+                state.score = 0;
+                state.level = 1;
+                state.speed = 1;
+                state.fallSpeed = 2.5;
+
+                scoreDisplay.textContent = '0';
+                levelDisplay.textContent = '1';
+                speedDisplay.textContent = '1';
+
+                const activeBtn = document.querySelector('.melody-btn.active');
+                const idx = activeBtn ? parseInt(activeBtn.dataset.melody, 10) : 0;
+                loadMelody(idx);
+
+                state.isPlaying = true;
+                state.startTime = performance.now();
+                state.lastTime = performance.now();
+
+                messageEl.innerHTML = `🎵 ¡Vamos ${state.playerName}! Toca las notas al pasar ⬇️`;
+
+                gameLoop(performance.now());
+            }
+
+            function gameLoop(timestamp) {
+                if (!state.isPlaying && !state.isGameOver) {
+                    drawGame();
+                    state.animFrame = null;
+                    return;
+                }
+
+                const delta = Math.min(timestamp - state.lastTime, 30);
+                state.lastTime = timestamp;
+
+                // Spawn de notas
+                const elapsed = timestamp - state.startTime;
+                const spawnInterval = Math.max(300, 600 - state.level * 30);
+
+                if (state.nextNoteIndex < state.sequence.length) {
+                    const timePerNote = spawnInterval;
+                    const noteTime = state.nextNoteIndex * timePerNote;
+
+                    if (elapsed >= noteTime) {
+                        const noteData = state.sequence[state.nextNoteIndex];
+                        const newNote = {
+                            col: noteData.col,
+                            y: -state.noteRadius * 2,
+                            hit: false,
+                            missed: false
+                        };
+                        state.notes.push(newNote);
+                        state.nextNoteIndex++;
+                    }
+                }
+
+                // Mover notas
+                const hitY = state.hitY;
+                const fallSpeed = state.fallSpeed * (1 + (state.level - 1) * 0.12);
+                const notesToRemove = [];
+
+                for (let i = state.notes.length - 1; i >= 0; i--) {
+                    const note = state.notes[i];
+                    note.y += fallSpeed * (delta / 16);
+
+                    if (note.y > hitY + state.noteRadius * 1.5 && !note.hit && !note.missed) {
+                        note.missed = true;
+                        state.missCount++;
+                        state.combo = 0;
+                        state.score = Math.max(0, state.score - 2);
+                        scoreDisplay.textContent = state.score;
+                        gameArea.classList.add('shake');
+                        setTimeout(() => gameArea.classList.remove('shake'), 400);
+                        messageEl.textContent = `❌ ¡Fallaste! Sigue intentando ${state.playerName}`;
+                        notesToRemove.push(i);
+                    }
+
+                    if (note.hit || note.y > hitY + state.noteRadius * 3) {
+                        notesToRemove.push(i);
+                    }
+                }
+
+                for (const idx of notesToRemove) {
+                    state.notes.splice(idx, 1);
+                }
+
+                // Verificar canción completada
+                if (state.nextNoteIndex >= state.sequence.length && state.notes.length === 0 && state.isPlaying) {
+                    state.isPlaying = false;
+                    const total = state.hitCount + state.missCount;
+                    const aciertos = state.hitCount;
+                    const porcentaje = total > 0 ? Math.round((aciertos / total) * 100) : 0;
+
+                    if (porcentaje >= 40 && state.hitCount > 0) {
+                        state.level++;
+                        speedDisplay.textContent = (1 + (state.level - 1) * 0.12).toFixed(1);
+                        levelDisplay.textContent = state.level;
+                        messageEl.innerHTML = `🎉 ¡Excelente ${state.playerName}! Nivel ${state.level} 🔥`;
+                        setTimeout(() => {
+                            if (!state.isGameOver) startGame();
+                        }, 1500);
+                    } else {
+                        messageEl.innerHTML = `😊 ¡Buen intento ${state.playerName}! Puntos: ${state.score}`;
+                        state.isGameOver = true;
+                        setTimeout(() => {
+                            state.isGameOver = false;
+                            messageEl.innerHTML =
+                                '🔄 Presiona <span class="highlight">Jugar</span> para intentar de nuevo';
+                        }, 3000);
+                    }
+                }
+
+                drawGame();
+                state.animFrame = requestAnimationFrame(gameLoop);
+            }
+
+            // ===== MANEJO DE TAP =====
+            function handleTap(e) {
+                e.preventDefault();
+
+                if (!state.isPlaying || state.isGameOver) {
+                    if (!state.isGameOver) {
+                        messageEl.innerHTML = '⏳ Presiona <span class="highlight">Jugar</span> para empezar';
+                    }
+                    return;
+                }
+
+                const rect = canvas.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                const scaleX = canvas.width / (rect.width * dpr);
+                const scaleY = canvas.height / (rect.height * dpr);
+
+                let clientX, clientY;
+                if (e.touches) {
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                } else {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                }
+
+                const x = (clientX - rect.left) * scaleX;
+                const y = (clientY - rect.top) * scaleY;
+
+                const col = Math.floor(x / state.laneWidth);
+                if (col < 0 || col >= state.cols) return;
+
+                const hitY = state.hitY;
+                const radius = state.noteRadius;
+                let bestNote = null;
+                let bestDist = Infinity;
+
+                for (const note of state.notes) {
+                    if (note.hit || note.missed) continue;
+                    if (note.col !== col) continue;
+                    const dist = Math.abs(note.y - hitY);
+                    if (dist < bestDist && dist < radius * 2.5) {
+                        bestDist = dist;
+                        bestNote = note;
+                    }
+                }
+
+                if (bestNote) {
+                    bestNote.hit = true;
+                    state.hitCount++;
+                    state.combo++;
+
+                    const precision = Math.max(0, 1 - (bestDist / (radius * 2.5)));
+                    const puntos = Math.round(10 + precision * 20) + Math.floor(state.combo / 5);
+                    state.score += puntos;
+                    scoreDisplay.textContent = state.score;
+
+                    state.flashTimer = 1;
+                    messageEl.textContent = `✅ ¡Bien! +${puntos} pts (Combo: ${state.combo})`;
+                    playBeep(300 + bestNote.col * 80, 150);
+                } else {
+                    state.combo = 0;
+                    gameArea.classList.add('shake');
+                    setTimeout(() => gameArea.classList.remove('shake'), 300);
+                    messageEl.textContent = '😅 ¡Ups! Toca la nota correcta';
+                    playBeep(150, 200);
+                }
+            }
+
+            // ===== SONIDO =====
+            function playBeep(freq, duration) {
+                try {
+                    const audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioCtx.createOscillator();
+                    const gainNode = audioCtx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    gainNode.gain.value = 0.25;
+                    oscillator.start();
+                    setTimeout(() => {
+                        oscillator.stop();
+                        audioCtx.close();
+                    }, duration);
+                } catch (e) { /* silencio */ }
+            }
+
+            // ===== VOZ =====
+            function speakRules() {
+                const name = state.playerName || 'Mateo';
+                const text =
+                    `Hola ${name}. Las reglas son muy fáciles. Verás caer notas de colores por la pantalla. Cuando una nota llegue a la línea brillante, toca la pantalla en la misma columna. Si aciertas, ganas puntos. Si fallas, pierdes puntos. Cada vez que completes una canción, subirás de nivel y las notas caerán más rápido. ¡Diviértete y sigue el ritmo!`;
+
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'es-ES';
+                    utterance.rate = 0.85;
+                    utterance.pitch = 1.1;
+                    utterance.volume = 1;
+                    window.speechSynthesis.cancel();
+                    window.speechSynthesis.speak(utterance);
+                } else {
+                    alert('Reglas: ' + text);
+                }
+            }
+
+            function showInstructions() {
+                const name = state.playerName || 'Mateo';
+                messageEl.innerHTML =
+                    `📖 <strong>${name}</strong>, toca las notas <span class="highlight">cuando lleguen a la línea dorada</span>. ¡Cada acierto suma puntos! Cada nivel es más rápido. ¡Disfruta! 🎵`;
+                setTimeout(() => {
+                    if (!state.isPlaying && !state.isGameOver) {
+                        messageEl.innerHTML = '👋 Presiona <span class="highlight">Jugar</span> para empezar';
+                    }
+                }, 5000);
+            }
+
+            // ===== EVENTOS =====
+            canvas.addEventListener('click', handleTap);
+            canvas.addEventListener('touchstart', handleTap, { passive: false });
+
+            startBtn.addEventListener('click', startGame);
+            resetBtn.addEventListener('click', resetGame);
+            rulesVoiceBtn.addEventListener('click', speakRules);
+            instructionsBtn.addEventListener('click', showInstructions);
+
+            melodyBtns.forEach((btn) => {
+                btn.addEventListener('click', function() {
+                    const idx = parseInt(this.dataset.melody, 10);
+                    melodyBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+
+                    if (state.isPlaying) {
+                        resetGame();
+                        setTimeout(() => startGame(), 300);
+                    } else {
+                        loadMelody(idx);
+                        resetGame();
+                    }
+                });
+            });
+
+            playerNameInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') startGame();
+            });
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                drawGame();
+            });
+
+            // ===== INICIALIZACIÓN =====
+            resizeCanvas();
+            loadMelody(0);
+            resetGame();
+
+            console.log('🎸 Magic Tiles Kids - App ready');
+            console.log(`🎵 ${MELODIES.length} melodías disponibles`);
+
+        })();
+    </script>
+</body>
+</html>
